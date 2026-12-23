@@ -2,320 +2,254 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="manifest.json" />
   <title>Balcão Técnico — Sadalu</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen pb-12">
+<body class="bg-slate-200 text-slate-800 h-dvh flex flex-col overflow-hidden">
 
-  <!-- Cabeçalho -->
-  <header class="bg-slate-900 text-white px-4 py-4 shadow-md sticky top-0 z-10">
-    <div class="max-w-xl mx-auto flex items-center justify-between">
-      <div>
-        <h1 class="text-lg font-bold tracking-tight">Sadalu • Balcão Técnico</h1>
-        <p id="pedidoInfo" class="text-xs text-slate-300">Carregando pedido...</p>
+  <!-- Cabeçalho fixo estilo WhatsApp -->
+  <header class="bg-slate-900 text-white px-4 py-3 shadow-md shrink-0">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center font-bold text-slate-900 shrink-0">
+          S
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm font-bold tracking-tight truncate">Sadalu • Balcão Técnico</h1>
+          <p id="statusHeader" class="text-[11px] text-emerald-300 truncate">Online • Pré-atendimento</p>
+        </div>
       </div>
-      <span class="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full">
-        MVP v1
-      </span>
+
+      <button type="button" onclick="irParaOrcamento()"
+              class="shrink-0 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-full transition">
+        Orçamento →
+      </button>
+    </div>
+
+    <!-- Barra discreta de vínculo do atendimento -->
+    <div class="max-w-xl mx-auto mt-2 pt-2 border-t border-slate-700/80 flex items-center justify-between text-[11px] text-slate-300">
+      <span id="pedidoInfo">Pedido: —</span>
+      <span id="telInfo" class="font-mono text-slate-200">WhatsApp: não vinculado</span>
     </div>
   </header>
 
-  <main class="max-w-xl mx-auto px-4 mt-5 space-y-5">
-
-    <!-- 1. Aprovação de Arte / Layout -->
-    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-      <h2 class="font-semibold text-slate-900 mb-1">1. Aprovação de Arte / Layout</h2>
-      <p class="text-xs text-slate-500 mb-3">Confira o mockup e os detalhes da malha/estampa antes de aprovar.</p>
-
-      <div class="bg-slate-100 rounded-xl overflow-hidden border border-slate-200 mb-3 flex items-center justify-center min-h-[200px]">
-        <img id="mockupImg"
-             src="https://placehold.co/800x500/0f172a/ffffff?text=Mockup+do+Pedido"
-             alt="Mockup do pedido"
-             class="w-full h-auto object-contain" />
-      </div>
-
-      <div class="grid grid-cols-2 gap-2 mb-3">
-        <input id="corMalha" type="text" placeholder="Cor da malha (ex.: Azul-marinho)"
-               oninput="atualizarPreview()"
-               class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
-        <input id="detalheEstampa" type="text" placeholder="Estampa (ex.: 1 cor, 10 cm, peito esq.)"
-               oninput="atualizarPreview()"
-               class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
-      </div>
-
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="setAprovacao('aprovado')" id="btnAprovar"
-                class="py-2.5 px-3 rounded-xl font-medium text-sm border border-emerald-600 text-emerald-700 hover:bg-emerald-50 transition">
-          ✅ Aprovar arte
-        </button>
-        <button type="button" onclick="setAprovacao('ajuste')" id="btnAjuste"
-                class="py-2.5 px-3 rounded-xl font-medium text-sm border border-amber-500 text-amber-700 hover:bg-amber-50 transition">
-          ✏️ Pedir ajuste
-        </button>
-      </div>
-
-      <div id="boxAjuste" class="mt-3 hidden">
-        <label class="block text-xs font-medium text-slate-700 mb-1">O que precisa ser ajustado?</label>
-        <textarea id="obsAjuste" rows="3" oninput="atualizarPreview()"
-                  placeholder="Ex.: aumentar a logo nas costas, mudar o tom de cinza..."
-                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"></textarea>
-      </div>
-    </section>
-
-    <!-- 2. Pedido Coletivo / Grade de Tamanhos -->
-    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-      <div class="flex items-center justify-between mb-1">
-        <h2 class="font-semibold text-slate-900">2. Grade / Pedido Coletivo</h2>
-        <span id="totalPecas" class="text-xs font-semibold bg-slate-900 text-white px-2.5 py-0.5 rounded-full">0 peças</span>
-      </div>
-      <p class="text-xs text-slate-500 mb-3">Adicione os itens com nome, número (opcional) e tamanho.</p>
-
-      <div class="grid grid-cols-12 gap-2 mb-3">
-        <input id="itemNome" type="text" placeholder="Nome / Estampa"
-               class="col-span-6 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
-        <input id="itemNumero" type="text" placeholder="Nº"
-               class="col-span-2 rounded-xl border border-slate-300 px-2 py-2 text-sm text-center focus:outline-none focus:ring-2 focus:ring-slate-900" />
-        <select id="itemTamanho"
-                class="col-span-4 rounded-xl border border-slate-300 px-2 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
-          <option value="PP">PP</option>
-          <option value="P">P</option>
-          <option value="M" selected>M</option>
-          <option value="G">G</option>
-          <option value="GG">GG</option>
-          <option value="EXG">EXG</option>
-        </select>
-      </div>
-
-      <button type="button" onclick="adicionarItem()"
-              class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition mb-3">
-        + Adicionar à grade
-      </button>
-
-      <div id="resumoTamanhos" class="text-xs text-slate-600 mb-2"></div>
-      <ul id="listaItens" class="divide-y divide-slate-100 text-sm"></ul>
-    </section>
-
-    <!-- 3. Arquivos Pesados (Google Drive) -->
-    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-      <h2 class="font-semibold text-slate-900 mb-1">3. Arquivos Pesados (Vetor / Referências)</h2>
-      <p class="text-xs text-slate-500 mb-3">
-        Envie arquivos grandes (.cdr, .pdf, .zip, imagens em alta) direto na pasta do pedido no Google Drive.
-      </p>
-      <a id="linkDrive" href="https://drive.google.com/" target="_blank" rel="noopener noreferrer"
-         class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl border border-slate-300 text-slate-800 text-sm font-medium hover:bg-slate-50 transition">
-        📁 Abrir pasta do Google Drive
-      </a>
-    </section>
-
-    <!-- 4. Resumo Automático & Gatilho -->
-    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
-      <h2 class="font-semibold text-slate-900">4. Confirmação e Gatilho</h2>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <input id="clienteNome" type="text" placeholder="Seu nome (responsável)"
-               oninput="atualizarPreview()"
-               class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
-        <input id="clienteTel" type="tel" placeholder="WhatsApp (ex.: 43999998888)"
-               oninput="atualizarPreview()"
-               class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
-      </div>
-
-      <div>
-        <label class="block text-xs font-medium text-slate-700 mb-1">Tipo de confirmação (gatilho)</label>
-        <select id="gatilhoTipo" onchange="atualizarPreview()"
-                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
-          <option value="orcamento_aprovado">Orçamento aprovado</option>
-          <option value="layout_aprovado">Layout aprovado</option>
-          <option value="pedido_aprovado">Pedido aprovado (fechamento completo)</option>
-        </select>
-      </div>
-
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-        <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Resumo do envio</p>
-        <pre id="previewTexto" class="text-xs text-slate-700 whitespace-pre-wrap font-sans"></pre>
-      </div>
-
-      <button type="button" onclick="enviarBalcao()" id="btnEnviar"
-              class="w-full py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition shadow-sm">
-        Confirmar e enviar registro
-      </button>
-      <p id="statusEnvio" class="text-xs text-center text-slate-500"></p>
-    </section>
-
+  <!-- Área de mensagens -->
+  <main id="chatArea" class="flex-1 overflow-y-auto px-3 py-4">
+    <div id="mensagensLista" class="max-w-xl mx-auto space-y-2.5"></div>
   </main>
 
+  <!-- Rodapé: atalhos rápidos + campo de texto -->
+  <footer class="bg-white border-t border-slate-300 shrink-0 pb-safe">
+    <div class="max-w-xl mx-auto px-3 pt-2 pb-1">
+      <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Dúvidas rápidas</p>
+      <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+        <button type="button" onclick="enviarAtalho('tecidos')"
+                class="shrink-0 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-full transition">
+          👕 Tecidos e malhas
+        </button>
+        <button type="button" onclick="enviarAtalho('cores')"
+                class="shrink-0 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-full transition">
+          🎨 Cartela de cores
+        </button>
+        <button type="button" onclick="enviarAtalho('estampas')"
+                class="shrink-0 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-full transition">
+          🖨️ Tipos de estampa
+        </button>
+        <button type="button" onclick="enviarAtalho('prazos')"
+                class="shrink-0 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-full transition">
+          ⏱️ Prazos e mínimo
+        </button>
+      </div>
+    </div>
+
+    <form id="formChat" onsubmit="handleSubmit(event)" class="max-w-xl mx-auto px-3 py-2 flex items-end gap-2">
+      <textarea id="inputMensagem" rows="1" placeholder="Digite sua dúvida sobre tecido, cor ou estampa..."
+                onkeydown="handleKeyDown(event)"
+                class="flex-1 resize-none max-h-28 rounded-2xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"></textarea>
+      <button type="submit" id="btnEnviar"
+              class="w-10 h-10 rounded-full bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center shrink-0 transition"
+              aria-label="Enviar mensagem">
+        ➤
+      </button>
+    </form>
+  </footer>
+
   <script>
-    // Cole aqui a URL do Webhook do n8n quando for integrar
+    // Cole aqui a URL do Webhook do n8n quando formos conectar ao CRM
     const WEBHOOK_URL = '';
 
+    // 1. Leitura automática dos parâmetros vindos do link do WhatsApp
     const params = new URLSearchParams(window.location.search);
-    const pedidoId = params.get('pedido') || 'TESTE-001';
+    const pedidoId = params.get('pedido') || 'PRE-ATENDIMENTO';
     const convId = params.get('conv') || null;
-    const telParam = params.get('tel') || '';
-    const driveUrl = params.get('drive');
-    const mockupUrl = params.get('mockup');
+    const telRaw = params.get('tel') || '';
+    const telefone = telRaw.replace(/\D/g, '') || null;
+    const clienteNome = params.get('nome') || null;
 
+    // Atualiza barra de vínculo
     document.getElementById('pedidoInfo').textContent =
-      `Pedido: ${pedidoId}` + (convId ? ` • Conv #${convId}` : '');
+      `Atendimento: ${pedidoId}` + (convId ? ` • Conv #${convId}` : '');
+    document.getElementById('telInfo').textContent =
+      telefone ? `WhatsApp: +${telefone}` : 'WhatsApp: modo teste';
 
-    if (telParam) document.getElementById('clienteTel').value = telParam;
-    if (driveUrl) document.getElementById('linkDrive').href = driveUrl;
-    if (mockupUrl) document.getElementById('mockupImg').src = mockupUrl;
+    const listaEl = document.getElementById('mensagensLista');
+    const chatArea = document.getElementById('chatArea');
+    const inputEl = document.getElementById('inputMensagem');
 
-    let statusArte = null;
-    let grade = [];
-
-    function setAprovacao(status) {
-      statusArte = status;
-      const btnA = document.getElementById('btnAprovar');
-      const btnJ = document.getElementById('btnAjuste');
-      const box = document.getElementById('boxAjuste');
-
-      btnA.className = 'py-2.5 px-3 rounded-xl font-medium text-sm border transition ' +
-        (status === 'aprovado'
-          ? 'bg-emerald-600 text-white border-emerald-600'
-          : 'border-emerald-600 text-emerald-700 hover:bg-emerald-50');
-
-      btnJ.className = 'py-2.5 px-3 rounded-xl font-medium text-sm border transition ' +
-        (status === 'ajuste'
-          ? 'bg-amber-500 text-white border-amber-500'
-          : 'border-amber-500 text-amber-700 hover:bg-amber-50');
-
-      box.classList.toggle('hidden', status !== 'ajuste');
-      atualizarPreview();
-    }
-
-    function adicionarItem() {
-      const nome = document.getElementById('itemNome').value.trim();
-      const numero = document.getElementById('itemNumero').value.trim();
-      const tamanho = document.getElementById('itemTamanho').value;
-
-      if (!nome) return alert('Informe pelo menos o nome.');
-      grade.push({ nome, numero, tamanho });
-
-      document.getElementById('itemNome').value = '';
-      document.getElementById('itemNumero').value = '';
-      renderGrade();
-      atualizarPreview();
-    }
-
-    function removerItem(index) {
-      grade.splice(index, 1);
-      renderGrade();
-      atualizarPreview();
-    }
-
-    function obterResumoTamanhos() {
-      const contagem = {};
-      grade.forEach(i => { contagem[i.tamanho] = (contagem[i.tamanho] || 0) + 1; });
-      return Object.entries(contagem).map(([t, q]) => `${t}: ${q}`).join(' | ');
-    }
-
-    function renderGrade() {
-      const lista = document.getElementById('listaItens');
-      const total = document.getElementById('totalPecas');
-      const resumo = document.getElementById('resumoTamanhos');
-
-      total.textContent = `${grade.length} ${grade.length === 1 ? 'peça' : 'peças'}`;
-      const textoResumo = obterResumoTamanhos();
-      resumo.textContent = textoResumo ? 'Resumo: ' + textoResumo : '';
-
-      lista.innerHTML = grade.map((item, idx) => `
-        <li class="py-2 flex items-center justify-between">
-          <div>
-            <span class="font-medium text-slate-800">${item.nome}</span>
-            ${item.numero ? `<span class="text-slate-500 text-xs ml-1">#${item.numero}</span>` : ''}
-            <span class="ml-2 text-xs bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md font-medium">${item.tamanho}</span>
-          </div>
-          <button type="button" onclick="removerItem(${idx})" class="text-xs text-red-500 hover:underline">Remover</button>
-        </li>
-      `).join('');
-    }
-
-    function montarResumoTexto() {
-      const gatilho = document.getElementById('gatilhoTipo').value;
-      const corMalha = document.getElementById('corMalha').value.trim() || 'não informada';
-      const detalheEstampa = document.getElementById('detalheEstampa').value.trim() || 'não informada';
-      const obsAjuste = document.getElementById('obsAjuste').value.trim();
-      const gradeTexto = obterResumoTamanhos() || 'sem grade';
-
-      const titulo =
-        gatilho === 'orcamento_aprovado' ? 'Orçamento Aprovado' :
-        gatilho === 'layout_aprovado' ? 'Layout Aprovado' :
-        'Pedido Aprovado';
-
-      let linhas = [
-        `${titulo} — Pedido #${pedidoId}`,
-        `• Peças: ${grade.length} (${gradeTexto})`,
-        `• Malha: ${corMalha}`,
-        `• Estampa: ${detalheEstampa}`,
-        `• Status arte: ${statusArte || 'pendente'}`
-      ];
-      if (statusArte === 'ajuste' && obsAjuste) {
-        linhas.push(`• Ajuste solicitado: ${obsAjuste}`);
+    // Respostas simuladas para testar a experiência antes de ligar IA / n8n
+    const ATALHOS = {
+      tecidos: {
+        pergunta: 'Quais tecidos e malhas vocês trabalham?',
+        resposta: 'Trabalhamos principalmente com algodão (toque macio para uso diário/eventos), PV/poliviscose (mais durabilidade e não amassa fácil) e dry-fit (ideal para esportes). Você já tem ideia de qual uso vai dar para as peças?'
+      },
+      cores: {
+        pergunta: 'Como funciona a cartela de cores?',
+        resposta: 'A disponibilidade de cores varia conforme o tecido escolhido. Como na tela do celular o tom pode parecer diferente (ex.: azul-marinho próximo do preto), antes de aprovar o orçamento e o layout sempre confirmamos o nome exato da cor por escrito.'
+      },
+      estampas: {
+        pergunta: 'Quais são os tipos de estampa?',
+        resposta: 'Os mais usados são: Serigrafia (ótimo custo-benefício para quantidades maiores e artes com cores chapadas), DTF (ideal para artes coloridas ou pequenas quantidades) e Sublimação (para tecidos claros em poliéster/dry-fit). Sua arte já está pronta?'
+      },
+      prazos: {
+        pergunta: 'Qual o prazo e quantidade mínima?',
+        resposta: 'O prazo e o mínimo dependem do tecido e da técnica de estampa. Me diga quantas peças você precisa aproximadamente e para qual data, que já te direciono certinho para o orçamento!'
       }
-      return linhas.join('\n');
+    };
+
+    function horaAtual() {
+      return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     }
 
-    function atualizarPreview() {
-      document.getElementById('previewTexto').textContent = montarResumoTexto();
+    function gerarIdMensagem() {
+      return 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
     }
 
-    async function enviarBalcao() {
-      const clienteNome = document.getElementById('clienteNome').value.trim();
-      const telefone = document.getElementById('clienteTel').value.replace(/\D/g, '');
-      const gatilho = document.getElementById('gatilhoTipo').value;
-      const obsAjuste = document.getElementById('obsAjuste').value.trim();
-      const statusEl = document.getElementById('statusEnvio');
+    function rolarParaBaixo() {
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
 
-      if (!statusArte) return alert('Escolha se você aprova a arte ou pede ajuste.');
-      if (grade.length === 0) return alert('Adicione pelo menos 1 item na grade.');
+    function adicionarBalao({ autor, texto, status = '' }) {
+      const ehCliente = autor === 'cliente';
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex ' + (ehCliente ? 'justify-end' : 'justify-start');
+
+      const bubble = document.createElement('div');
+      bubble.className =
+        'max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm whitespace-pre-wrap ' +
+        (ehCliente
+          ? 'bg-emerald-600 text-white rounded-br-sm'
+          : 'bg-white text-slate-800 border border-slate-200 rounded-bl-sm');
+
+      const p = document.createElement('p');
+      p.textContent = texto;
+      bubble.appendChild(p);
+
+      const meta = document.createElement('div');
+      meta.className =
+        'mt-1 text-[10px] flex items-center justify-end gap-1 ' +
+        (ehCliente ? 'text-emerald-100' : 'text-slate-400');
+      meta.textContent = horaAtual() + (ehCliente && status ? ` • ${status}` : '');
+      bubble.appendChild(meta);
+
+      wrapper.appendChild(bubble);
+      listaEl.appendChild(wrapper);
+      rolarParaBaixo();
+      return meta;
+    }
+
+    async function enviarParaWebhook(payload) {
+      console.log('Payload Chat Balcão:', payload);
+      if (!WEBHOOK_URL) {
+        return { ok: true, modoTeste: true };
+      }
+      const res = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Erro HTTP ' + res.status);
+      return { ok: true, modoTeste: false };
+    }
+
+    async function enviarMensagem(texto, tipo = 'texto', metaExtra = {}) {
+      const conteudo = texto.trim();
+      if (!conteudo) return;
+
+      const clientMessageId = gerarIdMensagem();
+      const metaEl = adicionarBalao({
+        autor: 'cliente',
+        texto: conteudo,
+        status: WEBHOOK_URL ? 'enviando...' : 'modo teste'
+      });
 
       const payload = {
-        evento: gatilho,
+        evento: 'mensagem_tecnica',
+        client_message_id: clientMessageId,
         pedido_id: pedidoId,
         conversation_id_origem: convId,
-        telefone: telefone || null,
-        cliente_nome: clienteNome || null,
-        cor_malha: document.getElementById('corMalha').value.trim() || null,
-        detalhe_estampa: document.getElementById('detalheEstampa').value.trim() || null,
-        status_arte: statusArte,
-        obs_ajuste: statusArte === 'ajuste' ? obsAjuste : null,
-        total_pecas: grade.length,
-        resumo_grade: obterResumoTamanhos(),
-        grade,
-        resumo_texto: montarResumoTexto(),
+        telefone,
+        cliente_nome: clienteNome,
+        tipo,
+        texto: conteudo,
+        meta: metaExtra,
         enviado_em: new Date().toISOString()
       };
 
-      console.log('Payload Balcão Técnico:', payload);
-
-      if (!WEBHOOK_URL) {
-        statusEl.textContent = 'Modo teste: JSON gerado (abra F12 → Console para conferir).';
-        statusEl.className = 'text-xs text-center text-emerald-600 font-medium';
-        return;
-      }
-
-      statusEl.textContent = 'Enviando...';
       try {
-        const res = await fetch(WEBHOOK_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error('Falha no servidor');
-        statusEl.textContent = 'Registro enviado com sucesso!';
-        statusEl.className = 'text-xs text-center text-emerald-600 font-medium';
+        const res = await enviarParaWebhook(payload);
+        if (!res.modoTeste) {
+          metaEl.textContent = horaAtual() + ' • entregue';
+        }
       } catch (err) {
-        statusEl.textContent = 'Erro ao enviar. Tente novamente.';
-        statusEl.className = 'text-xs text-center text-red-600 font-medium';
+        metaEl.textContent = horaAtual() + ' • falha ao enviar';
       }
     }
 
-    atualizarPreview();
+    function enviarAtalho(chave) {
+      const item = ATALHOS[chave];
+      if (!item) return;
+      enviarMensagem(item.pergunta, 'atalho', { atalho: chave });
+      if (!WEBHOOK_URL) {
+        setTimeout(() => {
+          adicionarBalao({ autor: 'atendente', texto: item.resposta });
+        }, 450);
+      }
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      const texto = inputEl.value;
+      if (!texto.trim()) return;
+      inputEl.value = '';
+      inputEl.style.height = 'auto';
+      enviarMensagem(texto);
+    }
+
+    function handleKeyDown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSubmit(e);
+      }
+    }
+
+    function irParaOrcamento() {
+      adicionarBalao({
+        autor: 'atendente',
+        texto: 'Perfeito! Na próxima versão do PWA, este botão vai abrir a tela de Orçamento já levando o resumo deste pré-atendimento.'
+      });
+    }
+
+    // Mensagem inicial de boas-vindas
+    const saudacao = clienteNome
+      ? `Olá, ${clienteNome}! Bem-vindo ao Balcão Técnico da Sadalu.`
+      : 'Olá! Bem-vindo ao Balcão Técnico da Sadalu.';
+    adicionarBalao({
+      autor: 'atendente',
+      texto: `${saudacao}\n\nPor aqui você pode tirar dúvidas sobre tecidos, cores, tipos de estampa e prazos antes de fecharmos o seu orçamento. Escolha um atalho abaixo ou mande sua dúvida!`
+    });
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
